@@ -770,8 +770,21 @@ function loadSettings() {
 
 
 function createChart() {
+    // Check if Chart.js is loaded
+    if (typeof Chart === 'undefined') {
+        console.log('Chart.js não carregado, usando gráfico simples');
+        return;
+    }
+    
     const canvas = document.getElementById('resultsChart');
     if (!canvas) return;
+    
+    // Hide simple chart, show Chart.js
+    const simpleChart = document.getElementById('chart-area');
+    const chartWrapper = document.querySelector('.chart-wrapper');
+    
+    if (simpleChart) simpleChart.style.display = 'none';
+    if (chartWrapper) chartWrapper.style.display = 'block';
     
     const ctx = canvas.getContext('2d');
     

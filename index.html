@@ -6,46 +6,122 @@
     <meta name="description" content="Calculadora profissional para precificação em marketplaces: Shopee, Mercado Livre, Amazon, TikTok e Kwai">
     <meta name="keywords" content="calculadora marketplace, precificação, shopee, mercado livre, amazon, tiktok, kwai">
     <meta name="author" content="BIGVARE Solutions">
+    <meta name="theme-color" content="#ff4500">
     
-    <title>Calculadora PRO v10.0 - BIGVARE Solutions</title>
+    <!-- PWA -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Calc PRO">
     
-    <!-- Favicon -->
-    <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==">
+    <title>Calculadora PRO v11.0 - BIGVARE Solutions</title>
+    
+    <!-- Favicon SVG -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💰%3C/text%3E%3C/svg%3E">
+    
+    <!-- Chart.js for better charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <!-- jsPDF for PDF export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     
     <!-- CSS -->
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
+<!-- Theme Toggle -->
+<button id="theme-toggle" class="theme-toggle" onclick="toggleTheme()" title="Alternar tema (Alt+T)">
+    <span class="theme-icon">🌙</span>
+</button>
+
+<!-- Settings Panel -->
+<button id="settings-btn" class="settings-btn" onclick="toggleSettings()" title="Configurações (Alt+S)">
+    ⚙️
+</button>
+
+<div id="settings-panel" class="settings-panel">
+    <div class="settings-header">
+        <h3>⚙️ Configurações</h3>
+        <button onclick="toggleSettings()">✕</button>
+    </div>
+    <div class="settings-content">
+        <div class="setting-item">
+            <label>
+                <input type="checkbox" id="auto-calculate" checked onchange="saveSettings()">
+                Cálculo automático ao digitar
+            </label>
+        </div>
+        <div class="setting-item">
+            <label>
+                <input type="checkbox" id="show-alerts" checked onchange="saveSettings()">
+                Mostrar alertas e dicas
+            </label>
+        </div>
+        <div class="setting-item">
+            <label>
+                <input type="checkbox" id="sound-effects" onchange="saveSettings()">
+                Sons de feedback
+            </label>
+        </div>
+        <div class="setting-item">
+            <label>Tipo de gráfico:</label>
+            <select id="chart-type" onchange="saveSettings(); if(document.getElementById('resultado').style.display === 'block') calculate();">
+                <option value="bar">Barras</option>
+                <option value="pie">Pizza</option>
+                <option value="doughnut">Rosca</option>
+            </select>
+        </div>
+    </div>
+</div>
+
 <div class="box">
     <header class="brand-header">
         <div class="brand-text-logo">
             BIG<span>VARE</span>
-            <span class="version-badge">v10.0</span>
+            <span class="version-badge">v11.0 PRO</span>
         </div>
-        <h2>Calculadora PRO Avançada</h2>
+        <h2>Calculadora Profissional de Precificação</h2>
+        
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+            <button class="quick-btn" onclick="showComparison()" title="Comparar Marketplaces (Alt+C)">
+                📊 Comparar
+            </button>
+            <button class="quick-btn" onclick="showTemplates()" title="Templates Salvos (Alt+L)">
+                📑 Templates
+            </button>
+            <button class="quick-btn" onclick="showBreakEven()" title="Análise Break-Even (Alt+B)">
+                📈 Break-Even
+            </button>
+        </div>
     </header>
     
     <div id="mkt-alert" class="policy-top">🚀 Selecione um Marketplace</div>
 
     <div class="market-group">
         <div class="market-option active" data-mkt="shopee" onclick="selectMarket('shopee')">
+            <span class="mkt-icon">🛍️</span>
             <span>Shopee</span>
             <div class="tooltip">Comissão 14-20%</div>
         </div>
         <div class="market-option" data-mkt="ml" onclick="selectMarket('ml')">
+            <span class="mkt-icon">💛</span>
             <span>M. Livre</span>
             <div class="tooltip">Comissão 12-17%</div>
         </div>
         <div class="market-option" data-mkt="amazon" onclick="selectMarket('amazon')">
+            <span class="mkt-icon">📦</span>
             <span>Amazon</span>
             <div class="tooltip">Comissão 15%</div>
         </div>
         <div class="market-option" data-mkt="tiktok" onclick="selectMarket('tiktok')">
+            <span class="mkt-icon">🎵</span>
             <span>TikTok</span>
             <div class="tooltip">Comissão 6%</div>
         </div>
         <div class="market-option" data-mkt="kwai" onclick="selectMarket('kwai')">
+            <span class="mkt-icon">📱</span>
             <span>Kwai</span>
             <div class="tooltip">Comissão 14%</div>
         </div>
@@ -133,35 +209,40 @@
         <label style="color:#d4a017; margin-top: 12px; font-weight: 800;">💡 Simular Preço do Concorrente</label>
         <input type="number" id="simular_preco" class="simul-field" placeholder="Ex: 89.90" step="0.01" oninput="checkSimul()">
 
-        <button id="main-btn" class="btn-calc" onclick="calculate()">GERAR ANÁLISE COMPLETA</button>
+        <button id="main-btn" class="btn-calc" onclick="calculate()">
+            <span id="btn-text">GERAR ANÁLISE COMPLETA</span>
+            <span id="btn-loader" class="btn-loader" style="display:none;">
+                <span class="spinner-small"></span>
+            </span>
+        </button>
         
         <div class="actions-bar">
-            <button class="btn-secondary" onclick="limparFormulario()">🗑️ Limpar</button>
-            <button class="btn-secondary" onclick="toggleHistory()">📊 Histórico</button>
-            <button class="btn-secondary" onclick="exportarPDF()">📄 Exportar</button>
+            <button class="btn-secondary" onclick="limparFormulario()" title="Limpar formulário (Alt+X)">
+                🗑️ Limpar
+            </button>
+            <button class="btn-secondary" onclick="toggleHistory()" title="Ver histórico (Alt+H)">
+                📊 Histórico
+            </button>
+            <button class="btn-secondary" onclick="saveTemplate()" title="Salvar template (Alt+V)">
+                💾 Salvar
+            </button>
+            <button class="btn-secondary" onclick="exportarPDF()" title="Exportar PDF (Alt+P)">
+                📄 PDF
+            </button>
         </div>
     </div>
 
     <article id="resultado" class="res">
+        <!-- Smart Suggestions -->
+        <div id="smart-suggestions" class="smart-suggestions"></div>
+        
         <div class="res-card">
+            <!-- Simple Bar Chart (fallback) -->
             <div id="chart-area" class="chart-container"></div>
-            <div class="chart-legend">
-                <div class="legend-item">
-                    <div class="legend-color bar-custo"></div>
-                    <span>Custos</span>
-                </div>
-                <div class="legend-item">
-                    <div class="legend-color bar-taxas"></div>
-                    <span>Taxas/Frete</span>
-                </div>
-                <div class="legend-item">
-                    <div class="legend-color bar-imposto"></div>
-                    <span>Impostos</span>
-                </div>
-                <div class="legend-item">
-                    <div class="legend-color bar-lucro"></div>
-                    <span>Lucro</span>
-                </div>
+            
+            <!-- Chart.js Canvas (advanced) -->
+            <div class="chart-wrapper" style="display: none;">
+                <canvas id="resultsChart"></canvas>
             </div>
             
             <div id="res-content"></div>
@@ -181,6 +262,7 @@
         </div>
     </article>
     
+    <!-- History Panel -->
     <div id="history-panel" class="history-panel" style="display: none;">
         <div class="history-title">
             <span>📊 Histórico de Cálculos</span>
@@ -190,8 +272,72 @@
     </div>
 </div>
 
+<!-- Modal Container -->
+<div id="modal-overlay" class="modal-overlay" onclick="closeModal()"></div>
+
+<!-- Comparison Modal -->
+<div id="comparison-modal" class="modal">
+    <div class="modal-header">
+        <h3>📊 Comparador de Marketplaces</h3>
+        <button onclick="closeModal()" class="modal-close">✕</button>
+    </div>
+    <div class="modal-content" id="comparison-content"></div>
+</div>
+
+<!-- Templates Modal -->
+<div id="templates-modal" class="modal">
+    <div class="modal-header">
+        <h3>📑 Templates Salvos</h3>
+        <button onclick="closeModal()" class="modal-close">✕</button>
+    </div>
+    <div class="modal-content" id="templates-content">
+        <p style="text-align: center; color: #999; padding: 20px;">Nenhum template salvo ainda</p>
+    </div>
+</div>
+
+<!-- Break-Even Modal -->
+<div id="breakeven-modal" class="modal">
+    <div class="modal-header">
+        <h3>📈 Análise Break-Even</h3>
+        <button onclick="closeModal()" class="modal-close">✕</button>
+    </div>
+    <div class="modal-content" id="breakeven-content"></div>
+</div>
+
+<!-- Keyboard Shortcuts Help -->
+<div id="shortcuts-help" class="shortcuts-help">
+    <h4>⌨️ Atalhos de Teclado</h4>
+    <ul>
+        <li><kbd>Alt</kbd> + <kbd>T</kbd> - Alternar tema</li>
+        <li><kbd>Alt</kbd> + <kbd>C</kbd> - Comparar marketplaces</li>
+        <li><kbd>Alt</kbd> + <kbd>L</kbd> - Ver templates</li>
+        <li><kbd>Alt</kbd> + <kbd>B</kbd> - Break-even</li>
+        <li><kbd>Alt</kbd> + <kbd>H</kbd> - Histórico</li>
+        <li><kbd>Alt</kbd> + <kbd>V</kbd> - Salvar template</li>
+        <li><kbd>Alt</kbd> + <kbd>P</kbd> - Exportar PDF</li>
+        <li><kbd>Alt</kbd> + <kbd>X</kbd> - Limpar</li>
+        <li><kbd>Alt</kbd> + <kbd>S</kbd> - Configurações</li>
+        <li><kbd>Enter</kbd> - Calcular</li>
+        <li><kbd>Esc</kbd> - Fechar modal</li>
+    </ul>
+    <button onclick="closeShortcuts()">Fechar</button>
+</div>
+
+<button class="help-btn" onclick="showShortcuts()" title="Atalhos (Alt+/)">?</button>
+
 <!-- JavaScript -->
-<script src="script.js"></script>
+<script src="script-pro.js"></script>
+
+<!-- PWA Service Worker Registration -->
+<script>
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js')
+            .then(reg => console.log('Service Worker registrado!'))
+            .catch(err => console.log('Erro no Service Worker:', err));
+    });
+}
+</script>
 
 </body>
 </html>
