@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Calculadora profissional para precificação em marketplaces: Shopee, Mercado Livre, Amazon, TikTok e Kwai">
+    <meta name="keywords" content="calculadora marketplace, precificação, shopee, mercado livre, amazon, tiktok, kwai">
+    <meta name="author" content="BIGVARE Solutions">
+    
+    <title>Calculadora PRO v10.0 - BIGVARE Solutions</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="box">
+    <header class="brand-header">
+        <div class="brand-text-logo">
+            BIG<span>VARE</span>
+            <span class="version-badge">v10.0</span>
+        </div>
+        <h2>Calculadora PRO Avançada</h2>
+    </header>
+    
+    <div id="mkt-alert" class="policy-top">🚀 Selecione um Marketplace</div>
+
+    <div class="market-group">
+        <div class="market-option active" data-mkt="shopee" onclick="selectMarket('shopee')">
+            <span>Shopee</span>
+            <div class="tooltip">Comissão 14-20%</div>
+        </div>
+        <div class="market-option" data-mkt="ml" onclick="selectMarket('ml')">
+            <span>M. Livre</span>
+            <div class="tooltip">Comissão 12-17%</div>
+        </div>
+        <div class="market-option" data-mkt="amazon" onclick="selectMarket('amazon')">
+            <span>Amazon</span>
+            <div class="tooltip">Comissão 15%</div>
+        </div>
+        <div class="market-option" data-mkt="tiktok" onclick="selectMarket('tiktok')">
+            <span>TikTok</span>
+            <div class="tooltip">Comissão 6%</div>
+        </div>
+        <div class="market-option" data-mkt="kwai" onclick="selectMarket('kwai')">
+            <span>Kwai</span>
+            <div class="tooltip">Comissão 14%</div>
+        </div>
+    </div>
+
+    <div class="inputs-container">
+        <input type="hidden" id="mkt_id" value="shopee">
+        
+        <!-- Shopee Config -->
+        <section id="section-shopee" class="mkt-config" style="display:block;">
+            <div class="label-with-info">
+                <label>Documento Shopee</label>
+                <span class="info-icon" data-tip="CPF tem taxa extra de R$3">?</span>
+            </div>
+            <div class="toggle-group">
+                <div id="btn-doc-cnpj" class="toggle-btn active" onclick="updateToggle('shopee_doc', 'cnpj')">CNPJ</div>
+                <div id="btn-doc-cpf" class="toggle-btn" onclick="updateToggle('shopee_doc', 'cpf')">CPF (+R$3)</div>
+            </div>
+            <input type="hidden" id="shopee_doc" value="cnpj">
+            
+            <div class="label-with-info">
+                <label>Campanha Shopee</label>
+                <span class="info-icon" data-tip="Adiciona 2.5% de comissão">?</span>
+            </div>
+            <div class="toggle-group">
+                <div id="btn-camp-nao" class="toggle-btn active" onclick="updateToggle('shopee_camp', 'nao')">Não</div>
+                <div id="btn-camp-sim" class="toggle-btn" onclick="updateToggle('shopee_camp', 'sim')">Sim (+2.5%)</div>
+            </div>
+            <input type="hidden" id="shopee_camp" value="nao">
+        </section>
+
+        <!-- Mercado Livre Config -->
+        <section id="section-ml" class="mkt-config">
+            <label>Tipo de Anúncio ML</label>
+            <div class="toggle-group">
+                <div id="btn-ml-classico" class="toggle-btn active" onclick="updateToggleML('classico')">Clássico (12%)</div>
+                <div id="btn-ml-premium" class="toggle-btn" onclick="updateToggleML('premium')">Premium (17%)</div>
+            </div>
+            <input type="hidden" id="ml_tipo" value="classico">
+            
+            <div id="ml-frete-div" style="display:none;">
+                <div class="label-with-info">
+                    <label>Custo do Frete</label>
+                    <span class="info-icon" data-tip="Obrigatório para vendas > R$79">?</span>
+                </div>
+                <input type="number" id="ml_frete_valor" value="24.00" step="0.01">
+            </div>
+        </section>
+
+        <!-- Main Inputs -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <div>
+                <label>Custo do Produto *</label>
+                <input type="number" id="custo" step="0.01" placeholder="Ex: 45.00" required>
+            </div>
+            <div>
+                <label>Custos Fixos</label>
+                <input type="number" id="fixos" step="0.01" value="0" placeholder="Ex: 5.00">
+            </div>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <div>
+                <div class="label-with-info">
+                    <label>Imposto (%)</label>
+                    <span class="info-icon" data-tip="Simples Nacional médio: 6%">?</span>
+                </div>
+                <input type="number" id="imposto" step="0.1" value="6" min="0" max="100">
+            </div>
+            <div>
+                <div class="label-with-info">
+                    <label>Margem de Lucro (%)</label>
+                    <span class="info-icon" data-tip="Lucro desejado sobre a venda">?</span>
+                </div>
+                <input type="number" id="lucro" step="0.1" value="15" min="0" max="100">
+            </div>
+        </div>
+        
+        <div class="label-with-info">
+            <label>Margem de Segurança p/ Campanhas (%)</label>
+            <span class="info-icon" data-tip="Proteção para descontos futuros">?</span>
+        </div>
+        <input type="number" id="gordura" step="0.1" value="20" min="0" max="100">
+
+        <label style="color:#d4a017; margin-top: 12px; font-weight: 800;">💡 Simular Preço do Concorrente</label>
+        <input type="number" id="simular_preco" class="simul-field" placeholder="Ex: 89.90" step="0.01" oninput="checkSimul()">
+
+        <button id="main-btn" class="btn-calc" onclick="calculate()">GERAR ANÁLISE COMPLETA</button>
+        
+        <div class="actions-bar">
+            <button class="btn-secondary" onclick="limparFormulario()">🗑️ Limpar</button>
+            <button class="btn-secondary" onclick="toggleHistory()">📊 Histórico</button>
+            <button class="btn-secondary" onclick="exportarPDF()">📄 Exportar</button>
+        </div>
+    </div>
+
+    <article id="resultado" class="res">
+        <div class="res-card">
+            <div id="chart-area" class="chart-container"></div>
+            <div class="chart-legend">
+                <div class="legend-item">
+                    <div class="legend-color bar-custo"></div>
+                    <span>Custos</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color bar-taxas"></div>
+                    <span>Taxas/Frete</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color bar-imposto"></div>
+                    <span>Impostos</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color bar-lucro"></div>
+                    <span>Lucro</span>
+                </div>
+            </div>
+            
+            <div id="res-content"></div>
+            
+            <div class="piso-info-box">
+                <span>⚠️ Preço Mínimo Viável (Não Venda Abaixo)</span>
+                <b id="destaque-piso-val">R$ 0,00</b>
+            </div>
+            
+            <div id="comparison-area"></div>
+        </div>
+        
+        <div id="total-area" class="total-box">
+            <span id="total-label" class="total-label">PREÇO SUGERIDO C/ MARGEM DE SEGURANÇA</span>
+            <span class="total-value" id="val-sugestao">R$ 0,00</span>
+            <button class="btn-copy" id="copy-btn" onclick="copyValue()">📋 COPIAR VALOR</button>
+        </div>
+    </article>
+    
+    <div id="history-panel" class="history-panel" style="display: none;">
+        <div class="history-title">
+            <span>📊 Histórico de Cálculos</span>
+            <button class="btn-secondary" style="padding: 4px 8px; font-size: 0.7rem;" onclick="limparHistorico()">Limpar</button>
+        </div>
+        <div id="history-content"></div>
+    </div>
+</div>
+
+<!-- JavaScript -->
+<script src="script.js"></script>
+
+</body>
+</html>
